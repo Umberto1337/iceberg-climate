@@ -89,22 +89,58 @@ const vm = require('vm');
 const context = { window: {} };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync('js/products.js', 'utf8'), context);
-const products = context.window.PRODUCTS;
+const brands = context.window.BRANDS;
 const issues = [];
-const ids = new Set();
-for (const [i, p] of products.entries()) {
-  for (const field of ['id','brand','name','description','price','image','specs']) {
-    if (!p[field]) issues.push(`товар ${i}: нет поля ${field}`);
+const expected = ['Electrolux','Shuft','Royal Termo','Ballu','Jax','Rovex','Haier','Samsung','Vickers','Chigo'];
+
+if (!Array.isArray(brands)) {
+  issues.push('window.BRANDS не массив');
+} else {
+  const ids = new Set();
+  for (const [i, brand] of brands.entries()) {
+    for (const field of ['id','name','description','image','imageAlt']) {
+      if (!brand[field]) issues.push(`бренд ${i}: нет поля ${field}`);
+    }
+    if (ids.has(brand.id)) issues.push(`повторяющийся id ${brand.id}`);
+    ids.add(brand.id);
+    if (!fs.existsSync(brand.image)) issues.push(`${brand.id}: нет фото ${brand.image}`);
+    if (!brand.prices || typeof brand.prices !== 'object') {
+      issues.push(`${brand.id}: нет prices`);
+    } else {
+      for (const type of ['standard','inverter']) {
+        if (!Number.isFinite(brand.prices[type]) || brand.prices[type] <= 0) {
+          issues.push(`${brand.id}: цена ${type} не число`);
+        }
+      }
+      if (Number(brand.prices.standard) >= Number(brand.prices.inverter)) {
+        issues.push(`${brand.id}: обычная цена должна быть меньше инверторной`);
+      }
+    }
+    if (!brand.models || typeof brand.models !== 'object') {
+      issues.push(`${brand.id}: нет models`);
+    } else {
+      for (const type of ['standard','inverter']) {
+        if (!Array.isArray(brand.models[type])) {
+          issues.push(`${brand.id}: models.${type} не массив`);
+        } else {
+          for (const [mi, model] of brand.models[type].entries()) {
+            if (!model || typeof model.name !== 'string' || !model.name.trim()) {
+              issues.push(`${brand.id}: модель ${type}[${mi}] без name`);
+            }
+            if (!Number.isFinite(Number(model.price)) || Number(model.price) <= 0) {
+              issues.push(`${brand.id}: модель ${type}[${mi}] без цены`);
+            }
+          }
+        }
+      }
+    }
   }
-  if (ids.has(p.id)) issues.push(`повторяющийся id ${p.id}`);
-  ids.add(p.id);
-  if (!Number.isFinite(p.price) || p.price <= 0) issues.push(`${p.id}: цена не число`);
-  if (p.oldPrice && p.oldPrice <= p.price) issues.push(`${p.id}: oldPrice <= price`);
-  if (!Array.isArray(p.specs) || p.specs.length < 2) issues.push(`${p.id}: мало specs`);
-  if (!fs.existsSync(p.image)) issues.push(`${p.id}: нет фото ${p.image}`);
-  if (!['wall','multi','mobile'].includes(p.category)) issues.push(`${p.id}: категория ${p.category}`);
+  const names = brands.map((brand) => brand.name);
+  for (const name of expected) if (!names.includes(name)) issues.push(`нет бренда ${name}`);
+  for (const name of names) if (!expected.includes(name)) issues.push(`лишний бренд ${name}`);
+  if (brands.length !== expected.length) issues.push(`брендов ${brands.length}, ожидалось ${expected.length}`);
 }
-console.log(JSON.stringify({ count: products.length, issues }, null, 2));
+console.log(JSON.stringify({ count: Array.isArray(brands) ? brands.length : 0, issues }, null, 2));
 """
     result = subprocess.run(
         [node, "-e", script],
@@ -120,8 +156,8 @@ console.log(JSON.stringify({ count: products.length, issues }, null, 2));
 
     data = json.loads(result.stdout)
     problems.extend(data["issues"])
-    if data["count"] < 4:
-        problems.append("в каталоге слишком мало товаров")
+    if data["count"] != 10:
+        problems.append("в каталоге должно быть 10 брендов")
 
 
 def check_css_classes() -> None:

@@ -1,140 +1,143 @@
 /**
  * ============================================================
- *  КАТАЛОГ КОНДИЦИОНЕРОВ
+ *  КАТАЛОГ КОНДИЦИОНЕРОВ — БРЕНДЫ И ЦЕНЫ «ОТ»
  * ============================================================
  *
- *  Чтобы добавить товар — скопируйте любой объект ниже,
- *  вставьте его в массив и поменяйте значения.
+ *  Сейчас каталог показывает карточки производителей.
+ *  У каждого бренда два типа сплит-систем:
+ *    standard — обычные (On/Off);
+ *    inverter — инверторные.
  *
- *  Обязательные поля:
- *    id          — уникальный латинский идентификатор (без пробелов)
- *    brand       — бренд
- *    name        — модель
+ *  ВРЕМЕННЫЕ ЦЕНЫ: сейчас указаны ориентировочные цены «от».
+ *  Меняйте числа в prices ниже — карточки пересчитаются сами.
+ *  Обычные должны быть дешевле инверторных.
+ *
+ *  Как добавить конкретные модели с ценой в будущем:
+ *  заполните массивы models.standard / models.inverter, например:
+ *
+ *    models: {
+ *      standard: [
+ *        { name: "Electrolux EACS-09HG2", price: 26900 }
+ *      ],
+ *      inverter: [
+ *        { name: "Electrolux EACS/I-09HPR", price: 38900 }
+ *      ]
+ *    }
+ *
+ *  Если в models есть позиции, они появятся прямо в карточке бренда
+ *  отдельными строками с ценой, а общая цена «от» станет минимальной.
+ *  Поля моделей: name — название, price — цена числом в рублях.
+ *
+ *  Поля бренда:
+ *    id          — уникальный латинский идентификатор
+ *    name        — название производителя
  *    description — короткое описание под названием
- *    price       — цена числом, в рублях (без пробелов и знака ₽)
- *    image       — путь к фото от корня сайта
- *    specs       — 2–3 короткие характеристики для карточки
- *
- *  Необязательные поля:
- *    oldPrice    — старая цена (будет зачёркнута)
- *    category    — "wall" (настенный), "multi" (мульти-сплит), "mobile" (мобильный)
- *    tags        — ["inverter", "wifi"]; тег inverter включает фильтр «Инверторные»
- *    badge       — { text: "Хит продаж", type: "hit" | "sale" | "new" }
- *    popular     — число для сортировки «Сначала популярные» (больше = выше)
- *
- *  Фото: положите файл в images/products/ и укажите путь,
- *  например "images/products/my-model.jpg". Рекомендуемый размер — 1200×900.
+ *    image       — путь к фото (1200×900, images/products/)
+ *    imageAlt    — alt-текст фото
+ *    popular     — порядок для сортировки «Сначала популярные»
+ *    prices      — { standard: число, inverter: число }
+ *    models      — { standard: [], inverter: [] }
  * ============================================================
  */
-window.PRODUCTS = [
+window.BRANDS = [
   {
-    id: "daikin-ftxb25c",
-    brand: "Daikin",
-    name: "FTXB25C",
-    description: "Тихая инверторная сплит-система для спальни или гостиной",
-    price: 32900,
-    oldPrice: 36900,
-    category: "wall",
-    tags: ["inverter", "wifi"],
-    specs: ["до 25 м²", "2,5 кВт", "Wi-Fi"],
-    badge: { text: "Хит продаж", type: "hit" },
+    id: "electrolux",
+    name: "Electrolux",
+    description: "Сплит-системы для дома и офиса",
     image: "images/products/product-1.jpg",
-    imageAlt: "Настенный кондиционер Daikin FTXB25C",
-    popular: 100
+    imageAlt: "Кондиционеры Electrolux",
+    popular: 100,
+    prices: { standard: 24900, inverter: 34900 },
+    models: { standard: [], inverter: [] }
   },
   {
-    id: "mitsubishi-msz-ln25vg2",
-    brand: "Mitsubishi Electric",
-    name: "MSZ-LN25VG2",
-    description: "Премиальная модель с двойным фильтром и плазменной очисткой",
-    price: 74900,
-    category: "wall",
-    tags: ["inverter", "wifi"],
-    specs: ["до 25 м²", "2,5 кВт", "Плазма"],
-    badge: { text: "Премиум", type: "new" },
+    id: "shuft",
+    name: "Shuft",
+    description: "Сплит-системы для дома и офиса",
     image: "images/products/product-2.jpg",
-    imageAlt: "Настенный кондиционер Mitsubishi Electric MSZ-LN25VG2",
-    popular: 75
+    imageAlt: "Кондиционеры Shuft",
+    popular: 95,
+    prices: { standard: 22900, inverter: 32900 },
+    models: { standard: [], inverter: [] }
   },
   {
-    id: "lg-p09sp2",
-    brand: "LG",
-    name: "Dual Cool P09SP2",
-    description: "Быстрое охлаждение и управление со смартфона через Wi-Fi",
-    price: 27900,
-    category: "wall",
-    tags: ["inverter", "wifi"],
-    specs: ["до 25 м²", "2,6 кВт", "Wi-Fi"],
+    id: "royal-termo",
+    name: "Royal Termo",
+    description: "Сплит-системы для дома и офиса",
     image: "images/products/product-3.jpg",
-    imageAlt: "Настенный кондиционер LG Dual Cool P09SP2",
-    popular: 95
+    imageAlt: "Кондиционеры Royal Termo",
+    popular: 90,
+    prices: { standard: 25900, inverter: 36900 },
+    models: { standard: [], inverter: [] }
   },
   {
-    id: "samsung-ar09txhqasine",
-    brand: "Samsung",
-    name: "AR09TXHQASINE",
-    description: "Технология WindFree: прохлада без направленного потока воздуха",
-    price: 34900,
-    category: "wall",
-    tags: ["inverter", "wifi"],
-    specs: ["до 26 м²", "2,6 кВт", "WindFree"],
+    id: "ballu",
+    name: "Ballu",
+    description: "Сплит-системы для дома и офиса",
     image: "images/products/product-4.jpg",
-    imageAlt: "Настенный кондиционер Samsung AR09TXHQASINE",
-    popular: 90
+    imageAlt: "Кондиционеры Ballu",
+    popular: 85,
+    prices: { standard: 21900, inverter: 31900 },
+    models: { standard: [], inverter: [] }
   },
   {
-    id: "haier-multi-3xm52",
-    brand: "Haier",
-    name: "Multi 3XM52 + 3 × AS25",
-    description: "Мульти-сплит на три комнаты с одним наружным блоком",
-    price: 89900,
-    category: "multi",
-    tags: ["multi", "inverter"],
-    specs: ["3 комнаты", "5,2 кВт", "Мульти-сплит"],
-    badge: { text: "Комплект", type: "new" },
+    id: "jax",
+    name: "Jax",
+    description: "Сплит-системы для дома и офиса",
     image: "images/products/product-5.jpg",
-    imageAlt: "Мульти-сплит система Haier на три комнаты",
-    popular: 70
+    imageAlt: "Кондиционеры Jax",
+    popular: 80,
+    prices: { standard: 23900, inverter: 33900 },
+    models: { standard: [], inverter: [] }
   },
   {
-    id: "ballu-bsag-09hn8",
-    brand: "Ballu",
-    name: "BSAG-09HN8",
-    description: "Практичный вариант для дачи или съёмной квартиры",
-    price: 19900,
-    oldPrice: 23900,
-    category: "wall",
-    tags: [],
-    specs: ["до 25 м²", "2,6 кВт", "Бюджет"],
-    badge: { text: "Скидка", type: "sale" },
+    id: "rovex",
+    name: "Rovex",
+    description: "Сплит-системы для дома и офиса",
     image: "images/products/product-6.jpg",
-    imageAlt: "Настенный кондиционер Ballu BSAG-09HN8",
-    popular: 85
+    imageAlt: "Кондиционеры Rovex",
+    popular: 75,
+    prices: { standard: 22900, inverter: 34900 },
+    models: { standard: [], inverter: [] }
   },
   {
-    id: "hisense-ap09uw",
-    brand: "Hisense",
-    name: "AP09UW",
-    description: "Мобильный кондиционер без монтажа — включил и пользуйся",
-    price: 24900,
-    category: "mobile",
-    tags: ["mobile"],
-    specs: ["до 20 м²", "2,6 кВт", "Мобильный"],
+    id: "haier",
+    name: "Haier",
+    description: "Сплит-системы для дома и офиса",
     image: "images/products/product-7.jpg",
-    imageAlt: "Мобильный кондиционер Hisense AP09UW",
-    popular: 60
+    imageAlt: "Кондиционеры Haier",
+    popular: 70,
+    prices: { standard: 27900, inverter: 39900 },
+    models: { standard: [], inverter: [] }
   },
   {
-    id: "electrolux-eacm-12",
-    brand: "Electrolux",
-    name: "EACM-12 HP/N3",
-    description: "Мобильная модель с режимом обогрева для межсезонья",
-    price: 22900,
-    category: "mobile",
-    tags: ["mobile"],
-    specs: ["до 30 м²", "3,5 кВт", "Обогрев"],
+    id: "samsung",
+    name: "Samsung",
+    description: "Сплит-системы для дома и офиса",
     image: "images/products/product-8.jpg",
-    imageAlt: "Мобильный кондиционер Electrolux EACM-12 HP/N3",
-    popular: 55
+    imageAlt: "Кондиционеры Samsung",
+    popular: 65,
+    prices: { standard: 29900, inverter: 42900 },
+    models: { standard: [], inverter: [] }
+  },
+  {
+    id: "vickers",
+    name: "Vickers",
+    description: "Сплит-системы для дома и офиса",
+    image: "images/products/product-9.jpg",
+    imageAlt: "Кондиционеры Vickers",
+    popular: 60,
+    prices: { standard: 23900, inverter: 35900 },
+    models: { standard: [], inverter: [] }
+  },
+  {
+    id: "chigo",
+    name: "Chigo",
+    description: "Сплит-системы для дома и офиса",
+    image: "images/products/product-10.jpg",
+    imageAlt: "Кондиционеры Chigo",
+    popular: 55,
+    prices: { standard: 20900, inverter: 30900 },
+    models: { standard: [], inverter: [] }
   }
 ];

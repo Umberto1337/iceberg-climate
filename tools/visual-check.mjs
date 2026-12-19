@@ -296,12 +296,28 @@ const heroDesktop = await evaluate(`({
   cards: document.querySelectorAll('.service-card').length,
   slides: document.querySelectorAll('.work-slide').length,
   form: Boolean(document.querySelector('#request-form')),
-  products: window.PRODUCTS?.length || 0
+  brands: window.BRANDS?.length || 0,
+  brandLogos: Array.from(document.querySelectorAll('.brands__list span')).map((el) => el.textContent.trim()),
+  temp: document.querySelector('.gauge__temp')?.textContent.trim(),
+  prices: Array.from(document.querySelectorAll('.service-card__meta')).map((el) => el.textContent.trim()),
+  hours: document.querySelector('.contact-list')?.textContent || '',
+  phone: document.querySelector('.header__phone')?.textContent.trim()
 })`);
 
 if (heroDesktop.cards !== 4) results.issues.push(`Главная: услуг ${heroDesktop.cards}, ожидалось 4`);
 if (heroDesktop.slides !== 6) results.issues.push(`Главная: слайдов ${heroDesktop.slides}, ожидалось 6`);
 if (!heroDesktop.form) results.issues.push("Главная: не найдена форма");
+if (heroDesktop.brands !== 10) results.issues.push(`Главная: брендов ${heroDesktop.brands}, ожидалось 10`);
+if (!heroDesktop.temp?.startsWith("24")) results.issues.push(`Главная: температура ${heroDesktop.temp}, ожидалось 24°C`);
+if (!heroDesktop.hours.includes("9:00–18:00")) results.issues.push("Главная: не найден график 9:00–18:00");
+if (!heroDesktop.prices.some((text) => text.includes("6 500 ₽"))) results.issues.push("Главная: нет цены монтажа от 6 500 ₽");
+if (!heroDesktop.prices.some((text) => text.includes("2 500 ₽"))) results.issues.push("Главная: нет цены чистки от 2 500 ₽");
+if (!heroDesktop.prices.some((text) => text.includes("1 500 ₽"))) results.issues.push("Главная: нет цены ремонта от 1 500 ₽");
+if (!heroDesktop.phone?.includes("+7 (988) 319-99-77")) results.issues.push(`Главная: телефон ${heroDesktop.phone}`);
+const expectedBrandLogos = ["ELECTROLUX", "SHUFT", "ROYAL TERMO", "BALLU", "JAX", "ROVEX", "HAIER", "SAMSUNG", "VICKERS", "CHIGO"];
+if (JSON.stringify(heroDesktop.brandLogos) !== JSON.stringify(expectedBrandLogos)) {
+  results.issues.push(`Главная: список логотипов ${JSON.stringify(heroDesktop.brandLogos)}`);
+}
 
 await evaluate("document.querySelectorAll('.slider-dot')[0].click(); true");
 await sleep(800);
@@ -326,28 +342,39 @@ await screenshot("catalog-desktop-full.png");
 await screenshot("catalog-desktop-hero.png", false);
 
 const initialCards = await evaluate("document.querySelectorAll('.product-card').length");
-if (initialCards !== 8) results.issues.push(`Каталог: карточек ${initialCards}, ожидалось 8`);
+if (initialCards !== 10) results.issues.push(`Каталог: карточек ${initialCards}, ожидалось 10`);
 
-await evaluate("document.querySelector('[data-filter=\"mobile\"]').click(); true");
+const catalogBrands = await evaluate("Array.from(document.querySelectorAll('.brand-card .product-card__name')).map((el) => el.textContent)");
+const expectedCatalogBrands = ["Electrolux", "Shuft", "Royal Termo", "Ballu", "Jax", "Rovex", "Haier", "Samsung", "Vickers", "Chigo"];
+if (JSON.stringify(catalogBrands) !== JSON.stringify(expectedCatalogBrands)) {
+  results.issues.push(`Каталог: бренды ${JSON.stringify(catalogBrands)}`);
+}
+
+const typeCountAll = await evaluate("document.querySelectorAll('.brand-card__type').length");
+if (typeCountAll !== 20) results.issues.push(`Каталог: типов цен ${typeCountAll}, ожидалось 20`);
+
+await evaluate("document.querySelector('[data-filter=\"inverter\"]').click(); true");
 await sleep(250);
-const mobileCards = await evaluate("document.querySelectorAll('.product-card').length");
-const mobileCount = await evaluate("document.querySelector('[data-products-count]').textContent");
-if (mobileCards !== 2) results.issues.push(`Фильтр «Мобильные»: карточек ${mobileCards}, ожидалось 2`);
-if (mobileCount !== "2") results.issues.push(`Фильтр «Мобильные»: счётчик ${mobileCount}`);
+const inverterCards = await evaluate("document.querySelectorAll('.brand-card').length");
+const inverterCount = await evaluate("document.querySelector('[data-products-count]').textContent");
+const inverterTypes = await evaluate("Array.from(document.querySelectorAll('.brand-card__type')).every((el) => el.classList.contains('brand-card__type--inverter'))");
+if (inverterCards !== 10) results.issues.push(`Фильтр «Инверторные»: карточек ${inverterCards}, ожидалось 10`);
+if (inverterCount !== "10") results.issues.push(`Фильтр «Инверторные»: счётчик ${inverterCount}`);
+if (!inverterTypes) results.issues.push("Фильтр «Инверторные»: в карточках остались другие типы");
 
 await evaluate("document.querySelector('[data-reset-filters]').click(); true");
 await sleep(200);
 await evaluate(`
   (() => {
     const search = document.querySelector('#catalog-search');
-    search.value = 'Daikin';
+    search.value = 'Electrolux';
     search.dispatchEvent(new Event('input', { bubbles: true }));
     return true;
   })()
 `);
 await sleep(250);
 const searchCards = await evaluate("document.querySelectorAll('.product-card').length");
-if (searchCards !== 1) results.issues.push(`Поиск Daikin: карточек ${searchCards}, ожидалась 1`);
+if (searchCards !== 1) results.issues.push(`Поиск Electrolux: карточек ${searchCards}, ожидалась 1`);
 
 await evaluate("document.querySelector('[data-reset-filters]').click(); true");
 await sleep(200);
@@ -364,7 +391,7 @@ const cheapest = await evaluate(`({
   name: document.querySelector('.product-card__name')?.textContent,
   price: document.querySelector('.product-card .price strong')?.textContent
 })`);
-if (cheapest.name !== "BSAG-09HN8") {
+if (cheapest.name !== "Chigo") {
   results.issues.push(`Сортировка по цене: первая карточка ${cheapest.name}`);
 }
 
@@ -392,7 +419,25 @@ if (!emptyState.emptyVisible || !emptyState.gridHidden || emptyState.count !== "
 await evaluate("document.querySelector('#catalog-empty [data-reset-filters]').click(); true");
 await sleep(250);
 const resetCards = await evaluate("document.querySelectorAll('.product-card').length");
-if (resetCards !== 8) results.issues.push(`Сброс фильтров: карточек ${resetCards}`);
+if (resetCards !== 10) results.issues.push(`Сброс фильтров: карточек ${resetCards}`);
+
+const futureModel = await evaluate(`
+  (() => {
+    window.BRANDS[0].models.inverter.push({ name: 'Тестовая модель', price: 36900 });
+    const search = document.querySelector('#catalog-search');
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()
+`);
+await sleep(250);
+const futureModelCheck = await evaluate(`({
+  text: document.querySelector('[data-brand-id="electrolux"] .brand-card__models')?.textContent || '',
+  price: document.querySelector('[data-brand-id="electrolux"] .brand-card__type--inverter .price strong')?.textContent || ''
+})`);
+const normalizedFuture = JSON.stringify(futureModelCheck).replace(/\u00a0/g, " ");
+if (!normalizedFuture.includes("Тестовая модель") || !normalizedFuture.includes("36 900")) {
+  results.issues.push(`Будущие модели: ${JSON.stringify(futureModelCheck)}`);
+}
 
 finishScenario("Каталог desktop");
 
@@ -437,7 +482,7 @@ finishScenario("Каталог mobile");
 /* ============================================================
    Сценарий 5. Форма: предзаполнение, валидация, демо-отправка
    ============================================================ */
-await navigate(`${BASE}/index.html?product=daikin-ftxb25c#contact`, {
+await navigate(`${BASE}/index.html?brand=electrolux&type=inverter#contact`, {
   width: 390,
   height: 844,
   mobile: true
@@ -448,7 +493,7 @@ const prefill = await evaluate(`({
   product: document.querySelector('#form-product')?.value
 })`);
 const normalizedComment = String(prefill.comment || "").replace(/\u00a0/g, " ");
-if (!normalizedComment.includes("Daikin") || !normalizedComment.includes("32 900")) {
+if (!normalizedComment.includes("Electrolux") || !normalizedComment.includes("инверторные") || !normalizedComment.includes("34 900")) {
   results.issues.push(`Предзаполнение формы не сработало: ${JSON.stringify(prefill)}`);
 }
 

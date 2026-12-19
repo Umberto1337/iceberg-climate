@@ -684,8 +684,8 @@
         window.clearTimeout(timeoutId);
 
         var message = error && error.name === 'AbortError'
-          ? 'Сервер долго не отвечает. Попробуйте ещё раз или позвоните: +7 (495) 120-24-22.'
-          : 'Проверьте интернет и попробуйте снова. Или позвоните нам: +7 (495) 120-24-22.';
+          ? 'Сервер долго не отвечает. Попробуйте ещё раз или позвоните: +7 (988) 319-99-77.'
+          : 'Проверьте интернет и попробуйте снова. Или позвоните нам: +7 (988) 319-99-77.';
 
         showToast({
           type: 'error',
@@ -703,13 +703,59 @@
 
   /* ---------------------------------------------------------
      Предзаполнение формы при переходе из каталога
-     catalog.html → index.html?product=daikin-ftxb25c#contact
+     catalog.html → index.html?brand=electrolux&type=inverter#contact
+     Также поддерживает ?product=... для будущих карточек моделей.
   --------------------------------------------------------- */
   function prefillProductFromQuery() {
     var commentInput = $('#comment');
     if (!commentInput) return;
 
     var params = new URLSearchParams(window.location.search);
+    var productField = $('#form-product');
+    var brandId = params.get('brand');
+    var rawType = params.get('type');
+    var selectedType = rawType === 'standard' || rawType === 'inverter' ? rawType : '';
+    var typeLabels = { standard: 'обычные', inverter: 'инверторные' };
+    var brands = Array.isArray(window.BRANDS) ? window.BRANDS : [];
+    var brand = brandId ? brands.find(function (item) {
+      return item.id === brandId;
+    }) : null;
+
+    if (brand) {
+      var typeKeys = selectedType ? [selectedType] : ['standard', 'inverter'];
+      var priceParts = [];
+
+      typeKeys.forEach(function (key) {
+        var models = brand.models && Array.isArray(brand.models[key]) ? brand.models[key] : [];
+        var modelPrices = models.map(function (model) {
+          return Number(model.price);
+        }).filter(function (price) {
+          return price > 0;
+        });
+        var price = modelPrices.length
+          ? Math.min.apply(null, modelPrices)
+          : Number(brand.prices && brand.prices[key]) || 0;
+
+        if (price) {
+          priceParts.push(typeLabels[key] + ' — от ' + formatPrice(price));
+        }
+      });
+
+      var brandLabel = brand.name + (selectedType ? ' — ' + typeLabels[selectedType] : '');
+
+      if (!commentInput.value.trim()) {
+        commentInput.value = 'Интересует ' + brandLabel +
+          (priceParts.length ? ' (' + priceParts.join(', ') + ')' : '') +
+          '. Подскажите стоимость установки.';
+        commentInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      if (productField) productField.value = brandLabel;
+
+      highlightContactCard();
+      return;
+    }
+
     var productId = params.get('product');
     if (!productId) return;
 
@@ -726,19 +772,20 @@
       commentInput.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    var productField = $('#form-product');
-    if (productField) {
-      productField.value = product.brand + ' ' + product.name;
-    }
+    if (productField) productField.value = product.brand + ' ' + product.name;
 
-    if (window.location.hash === '#contact') {
-      var card = $('.form-card');
-      if (card) {
-        card.classList.add('is-highlighted');
-        window.setTimeout(function () {
-          card.classList.remove('is-highlighted');
-        }, 2600);
-      }
+    highlightContactCard();
+  }
+
+  function highlightContactCard() {
+    if (window.location.hash !== '#contact') return;
+
+    var card = $('.form-card');
+    if (card) {
+      card.classList.add('is-highlighted');
+      window.setTimeout(function () {
+        card.classList.remove('is-highlighted');
+      }, 2600);
     }
   }
 

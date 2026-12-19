@@ -289,10 +289,13 @@ def make_og() -> None:
     image = vertical_gradient((1200, 630), (7, 26, 47), (12, 49, 84)).convert("RGBA")
     add_glow(image, (980, 90), 460, (56, 189, 248), 120)
     add_glow(image, (160, 640), 360, (34, 211, 238), 55)
-    draw = ImageDraw.Draw(image, "RGBA")
+    arcs_layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    arcs_draw = ImageDraw.Draw(arcs_layer)
     for i in range(9):
-        draw.arc([-120 + i * 30, 360 - i * 20, 620 + i * 40, 1080 - i * 20], 200, 320, fill=(255, 255, 255, 12), width=3)
+        arcs_draw.arc([-120 + i * 30, 360 - i * 20, 620 + i * 40, 1080 - i * 20], 200, 320, fill=(255, 255, 255, 26), width=3)
+    image.alpha_composite(arcs_layer)
 
+    draw = ImageDraw.Draw(image, "RGBA")
     draw.rounded_rectangle([86, 88, 166, 168], radius=24, fill=(240, 250, 255, 255))
     draw_snowflake(draw, (126, 128), 26, (14, 116, 233, 255), 5)
 
@@ -303,7 +306,7 @@ def make_og() -> None:
     tag_font = font(FONT_REGULAR, 32)
     draw.text((92, 410), "Установка · Обслуживание · Продажа", font=tag_font, fill=(216, 236, 248))
     phone_font = font(FONT_SEMIBOLD, 34)
-    draw.text((92, 500), "+7 (495) 120-24-22", font=phone_font, fill=(255, 255, 255))
+    draw.text((92, 500), "+7 (988) 319-99-77", font=phone_font, fill=(255, 255, 255))
 
     image.convert("RGB").save(os.path.join(ROOT, "images", "og-cover.jpg"), quality=90, optimize=True, progressive=True)
 
@@ -313,11 +316,11 @@ def main() -> None:
     os.makedirs(PRODUCTS_DIR, exist_ok=True)
 
     works = [
-        ("Квартира в ЖК «Северный парк»", "sky"),
+        ("Квартира в новостройке", "sky"),
         ("Офис на Пионерском проспекте", "sand"),
         ("Загородный дом, Анапский район", "mint"),
         ("Кофейня в центре Анапы", "night"),
-        ("Спальня в ЖК «Метрополия»", "lilac"),
+        ("Спальня в квартире", "lilac"),
         ("Сервисное обслуживание", "steel"),
     ]
     for i, (title, palette) in enumerate(works, start=1):
@@ -332,12 +335,14 @@ def main() -> None:
         ((244, 114, 182), (255, 255, 255), False),
         ((34, 211, 238), (238, 245, 251), False),
         ((99, 102, 241), (52, 64, 84), True),
+        ((88, 101, 242), (245, 247, 250), False),
+        ((16, 185, 129), (255, 255, 255), False),
     ]
     for i, (accent, body, dark_body) in enumerate(products, start=1):
         make_product(i, accent, body, dark_body)
 
     make_og()
-    print("Готово: 6 работ, 8 товаров, OG-обложка.")
+    print("Готово: 6 работ, 10 товаров, OG-обложка.")
 
 
 if __name__ == "__main__":
