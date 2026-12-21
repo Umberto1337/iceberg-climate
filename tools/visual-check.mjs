@@ -305,7 +305,7 @@ const heroDesktop = await evaluate(`({
 })`);
 
 if (heroDesktop.cards !== 4) results.issues.push(`Главная: услуг ${heroDesktop.cards}, ожидалось 4`);
-if (heroDesktop.slides !== 6) results.issues.push(`Главная: слайдов ${heroDesktop.slides}, ожидалось 6`);
+if (heroDesktop.slides !== 5) results.issues.push(`Главная: слайдов ${heroDesktop.slides}, ожидалось 5`);
 if (!heroDesktop.form) results.issues.push("Главная: не найдена форма");
 if (heroDesktop.brands !== 10) results.issues.push(`Главная: брендов ${heroDesktop.brands}, ожидалось 10`);
 if (!heroDesktop.temp?.startsWith("24")) results.issues.push(`Главная: температура ${heroDesktop.temp}, ожидалось 24°C`);
