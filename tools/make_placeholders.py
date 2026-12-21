@@ -4,9 +4,9 @@
 Запуск (из корня проекта):
     python tools/make_placeholders.py
 
-Все картинки — обычные JPG. Чтобы поставить свои фото, просто замените
-файлы в images/works/ и images/products/ файлами с теми же именами
-(например, work-1.jpg, daikin.jpg) — код трогать не нужно.
+Все картинки — обычные JPG. Скрипт создаёт тестовые заглушки и перезаписывает
+файлы work-1…work-5, product-1…product-10 и og-cover.jpg. Перед запуском
+сделайте резервную копию реальных фото.
 """
 
 from __future__ import annotations

@@ -353,6 +353,16 @@ if (JSON.stringify(catalogBrands) !== JSON.stringify(expectedCatalogBrands)) {
 const typeCountAll = await evaluate("document.querySelectorAll('.brand-card__type').length");
 if (typeCountAll !== 20) results.issues.push(`Каталог: типов цен ${typeCountAll}, ожидалось 20`);
 
+const photoStateAll = await evaluate(`({
+  total: document.querySelectorAll('.brand-card__photo img').length,
+  standard: document.querySelectorAll('.brand-card__photo--standard').length,
+  inverter: document.querySelectorAll('.brand-card__photo--inverter').length,
+  loaded: Array.from(document.querySelectorAll('.brand-card__photo img')).every((img) => img.complete && img.naturalWidth > 0)
+})`);
+if (photoStateAll.total !== 20 || photoStateAll.standard !== 10 || photoStateAll.inverter !== 10 || !photoStateAll.loaded) {
+  results.issues.push(`Каталог: фото брендов ${JSON.stringify(photoStateAll)}`);
+}
+
 await evaluate("document.querySelector('[data-filter=\"inverter\"]').click(); true");
 await sleep(250);
 const inverterCards = await evaluate("document.querySelectorAll('.brand-card').length");
@@ -361,6 +371,15 @@ const inverterTypes = await evaluate("Array.from(document.querySelectorAll('.bra
 if (inverterCards !== 10) results.issues.push(`Фильтр «Инверторные»: карточек ${inverterCards}, ожидалось 10`);
 if (inverterCount !== "10") results.issues.push(`Фильтр «Инверторные»: счётчик ${inverterCount}`);
 if (!inverterTypes) results.issues.push("Фильтр «Инверторные»: в карточках остались другие типы");
+
+const inverterPhotos = await evaluate(`({
+  total: document.querySelectorAll('.brand-card__photo img').length,
+  standard: document.querySelectorAll('.brand-card__photo--standard').length,
+  inverter: document.querySelectorAll('.brand-card__photo--inverter').length
+})`);
+if (inverterPhotos.total !== 10 || inverterPhotos.standard !== 0 || inverterPhotos.inverter !== 10) {
+  results.issues.push(`Фильтр «Инверторные»: фото ${JSON.stringify(inverterPhotos)}`);
+}
 
 await evaluate("document.querySelector('[data-reset-filters]').click(); true");
 await sleep(200);

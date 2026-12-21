@@ -98,12 +98,20 @@ if (!Array.isArray(brands)) {
 } else {
   const ids = new Set();
   for (const [i, brand] of brands.entries()) {
-    for (const field of ['id','name','description','image','imageAlt']) {
+    for (const field of ['id','name','description']) {
       if (!brand[field]) issues.push(`бренд ${i}: нет поля ${field}`);
     }
     if (ids.has(brand.id)) issues.push(`повторяющийся id ${brand.id}`);
     ids.add(brand.id);
-    if (!fs.existsSync(brand.image)) issues.push(`${brand.id}: нет фото ${brand.image}`);
+    if (!brand.images || typeof brand.images !== 'object') {
+      issues.push(`${brand.id}: нет images`);
+    } else {
+      for (const type of ['standard','inverter']) {
+        const src = brand.images[type];
+        if (!src) issues.push(`${brand.id}: нет images.${type}`);
+        else if (!fs.existsSync(src)) issues.push(`${brand.id}: нет фото ${src}`);
+      }
+    }
     if (!brand.prices || typeof brand.prices !== 'object') {
       issues.push(`${brand.id}: нет prices`);
     } else {

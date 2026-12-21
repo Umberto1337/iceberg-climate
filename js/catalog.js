@@ -165,10 +165,28 @@
       '</div>';
   }
 
+  function photoMarkup(brand, type) {
+    var src = brand.images && brand.images[type];
+    if (!src) return '';
+
+    var isInverter = type === 'inverter';
+    var alt = brand.name + (isInverter ? ' — инверторная сплит-система' : ' — обычная сплит-система');
+    var label = isInverter ? 'Инверторные' : 'Обычные';
+
+    return '' +
+      '<div class="brand-card__photo brand-card__photo--' + type + '">' +
+        '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" width="800" height="800" loading="lazy" decoding="async">' +
+        '<span class="brand-card__photo-label">' + label + '</span>' +
+      '</div>';
+  }
+
   function brandCardMarkup(brand) {
     var types = getActiveTypes(brand);
     var typesMarkup = types.map(function (type) {
       return typeMarkup(brand, type);
+    }).join('');
+    var photosMarkup = types.map(function (type) {
+      return photoMarkup(brand, type);
     }).join('');
 
     var orderHref = 'index.html?brand=' + encodeURIComponent(brand.id);
@@ -181,8 +199,8 @@
 
     return '' +
       '<article class="product-card brand-card" data-brand-id="' + escapeHtml(brand.id) + '">' +
-        '<div class="product-card__media">' +
-          '<img src="' + escapeHtml(brand.image) + '" alt="' + escapeHtml(brand.imageAlt || brand.name) + '" width="1200" height="900" loading="lazy" decoding="async">' +
+        '<div class="product-card__media brand-card__media' + (types.length === 1 ? ' brand-card__media--single' : '') + '">' +
+          photosMarkup +
         '</div>' +
         '<div class="product-card__body">' +
           '<p class="product-card__brand">Производитель</p>' +

@@ -38,7 +38,7 @@ iceberg-climate/
 │   ├── favicon.svg
 │   ├── og-cover.jpg
 │   ├── works/              # work-1.jpg ... work-5.jpg
-│   └── products/           # product-1.jpg ... product-10.jpg
+│   └── products/           # <бренд>-standard.jpg и <бренд>-inverter.jpg (10 брендов)
 ├── tools/                  # Генератор заглушек и проверочные скрипты
 └── README.md
 ```
@@ -96,8 +96,10 @@ window.SITE_CONFIG = {
   id: "electrolux",
   name: "Electrolux",
   description: "Сплит-системы для дома и офиса",
-  image: "images/products/product-1.jpg",
-  imageAlt: "Кондиционеры Electrolux",
+  images: {
+    standard: "images/products/electrolux-standard.jpg",
+    inverter: "images/products/electrolux-inverter.jpg"
+  },
   popular: 100,
   prices: { standard: 24900, inverter: 34900 },
   models: { standard: [], inverter: [] }
@@ -105,7 +107,7 @@ window.SITE_CONFIG = {
 ```
 
 - `prices.standard` — цена «от» для обычной сплит-системы (On/Off), `prices.inverter` — для инверторной. Обычные дешевле.
-- Карточка выводит обе цены; фильтры «Обычные» и «Инверторные» оставляют в карточке только выбранный тип.
+- Карточка выводит оба фото и обе цены; фильтры «Обычные» и «Инверторные» оставляют в карточке только выбранный тип (его фото и цену).
 - Чтобы добавить конкретную модель с ценой, заполните `models`:
 
 ```js
@@ -117,7 +119,7 @@ models: {
 
   Модели появятся в карточке бренда под нужным типом; цена «от» станет минимальной среди них.
 - Чтобы убрать бренд — удалите объект из массива `window.BRANDS`.
-- Фото: 1200 × 900 px, положите в `images/products/`. Временно можно оставить заглушку.
+- Фото: по два на бренд — `images/products/<id>-standard.jpg` и `images/products/<id>-inverter.jpg`, размер 800 × 800 px, белый фон. Сейчас в папке уже стоят подготовленные фото всех 10 брендов.
 - Сортировка «Сначала популярные» идёт по убыванию `popular`; по цене — по минимальной доступной цене выбранного типа.
 - Цены в каталоге ориентировочные — замените их в `prices` в любой момент.
 
@@ -152,7 +154,7 @@ images/works/work-5.jpg
 
 Сейчас в папке уже стоят подготовленные фото для 5 слайдов: «Квартира в новостройке», «Офис на Пионерском проспекте», «Загородный дом, Анапский район», «Спальня в квартире» и «Плановое обслуживание».
 
-Если понадобится сгенерировать тестовые заглушки заново, учтите, что `python tools/make_placeholders.py` перезапишет эти файлы `work-1…work-5` — сначала сделайте резервную копию:
+Если понадобится сгенерировать тестовые заглушки заново, учтите, что `python tools/make_placeholders.py` перезапишет реальные `work-1…work-5` и `images/og-cover.jpg`, а также создаст тестовые `images/products/product-1…product-10.jpg`. Сначала сделайте резервную копию:
 
 ```powershell
 python tools/make_placeholders.py

@@ -32,8 +32,8 @@
  *    id          — уникальный латинский идентификатор
  *    name        — название производителя
  *    description — короткое описание под названием
- *    image       — путь к фото (1200×900, images/products/)
- *    imageAlt    — alt-текст фото
+ *    images      — { standard: путь к фото обычной, inverter: путь к фото инверторной }
+ *                  размер 800×800, папка images/products/
  *    popular     — порядок для сортировки «Сначала популярные»
  *    prices      — { standard: число, inverter: число }
  *    models      — { standard: [], inverter: [] }
@@ -44,8 +44,10 @@ window.BRANDS = [
     id: "electrolux",
     name: "Electrolux",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-1.jpg",
-    imageAlt: "Кондиционеры Electrolux",
+    images: {
+      standard: "images/products/electrolux-standard.jpg",
+      inverter: "images/products/electrolux-inverter.jpg"
+    },
     popular: 100,
     prices: { standard: 24900, inverter: 34900 },
     models: { standard: [], inverter: [] }
@@ -54,8 +56,10 @@ window.BRANDS = [
     id: "shuft",
     name: "Shuft",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-2.jpg",
-    imageAlt: "Кондиционеры Shuft",
+    images: {
+      standard: "images/products/shuft-standard.jpg",
+      inverter: "images/products/shuft-inverter.jpg"
+    },
     popular: 95,
     prices: { standard: 22900, inverter: 32900 },
     models: { standard: [], inverter: [] }
@@ -64,8 +68,10 @@ window.BRANDS = [
     id: "royal-termo",
     name: "Royal Termo",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-3.jpg",
-    imageAlt: "Кондиционеры Royal Termo",
+    images: {
+      standard: "images/products/royal-termo-standard.jpg",
+      inverter: "images/products/royal-termo-inverter.jpg"
+    },
     popular: 90,
     prices: { standard: 25900, inverter: 36900 },
     models: { standard: [], inverter: [] }
@@ -74,8 +80,10 @@ window.BRANDS = [
     id: "ballu",
     name: "Ballu",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-4.jpg",
-    imageAlt: "Кондиционеры Ballu",
+    images: {
+      standard: "images/products/ballu-standard.jpg",
+      inverter: "images/products/ballu-inverter.jpg"
+    },
     popular: 85,
     prices: { standard: 21900, inverter: 31900 },
     models: { standard: [], inverter: [] }
@@ -84,8 +92,10 @@ window.BRANDS = [
     id: "jax",
     name: "Jax",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-5.jpg",
-    imageAlt: "Кондиционеры Jax",
+    images: {
+      standard: "images/products/jax-standard.jpg",
+      inverter: "images/products/jax-inverter.jpg"
+    },
     popular: 80,
     prices: { standard: 23900, inverter: 33900 },
     models: { standard: [], inverter: [] }
@@ -94,8 +104,10 @@ window.BRANDS = [
     id: "rovex",
     name: "Rovex",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-6.jpg",
-    imageAlt: "Кондиционеры Rovex",
+    images: {
+      standard: "images/products/rovex-standard.jpg",
+      inverter: "images/products/rovex-inverter.jpg"
+    },
     popular: 75,
     prices: { standard: 22900, inverter: 34900 },
     models: { standard: [], inverter: [] }
@@ -104,8 +116,10 @@ window.BRANDS = [
     id: "haier",
     name: "Haier",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-7.jpg",
-    imageAlt: "Кондиционеры Haier",
+    images: {
+      standard: "images/products/haier-standard.jpg",
+      inverter: "images/products/haier-inverter.jpg"
+    },
     popular: 70,
     prices: { standard: 27900, inverter: 39900 },
     models: { standard: [], inverter: [] }
@@ -114,8 +128,10 @@ window.BRANDS = [
     id: "samsung",
     name: "Samsung",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-8.jpg",
-    imageAlt: "Кондиционеры Samsung",
+    images: {
+      standard: "images/products/samsung-standard.jpg",
+      inverter: "images/products/samsung-inverter.jpg"
+    },
     popular: 65,
     prices: { standard: 29900, inverter: 42900 },
     models: { standard: [], inverter: [] }
@@ -124,8 +140,10 @@ window.BRANDS = [
     id: "vickers",
     name: "Vickers",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-9.jpg",
-    imageAlt: "Кондиционеры Vickers",
+    images: {
+      standard: "images/products/vickers-standard.jpg",
+      inverter: "images/products/vickers-inverter.jpg"
+    },
     popular: 60,
     prices: { standard: 23900, inverter: 35900 },
     models: { standard: [], inverter: [] }
@@ -134,8 +152,10 @@ window.BRANDS = [
     id: "chigo",
     name: "Chigo",
     description: "Сплит-системы для дома и офиса",
-    image: "images/products/product-10.jpg",
-    imageAlt: "Кондиционеры Chigo",
+    images: {
+      standard: "images/products/chigo-standard.jpg",
+      inverter: "images/products/chigo-inverter.jpg"
+    },
     popular: 55,
     prices: { standard: 20900, inverter: 30900 },
     models: { standard: [], inverter: [] }
